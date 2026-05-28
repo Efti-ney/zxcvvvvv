@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Редагувати профіль - НДХШ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="logo">НДХШ</div>
+        <div id="auth-zone">
+            </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar-left">
+            <nav>
+                <ul>
+                    <li><a href="cabinet.html">⬅ Повернутися до кабінету</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="content" style="background: transparent; border: none; box-shadow: none;">
+            <h1 style="margin-bottom: 20px;">Налаштування профілю</h1>
+            
+            <div class="profile-edit-container">
+                <form id="edit-profile-form">
+                    
+                    <div class="avatar-upload-section">
+                        <div class="profile-avatar-preview" id="preview-avatar">
+                            </div>
+                        <div>
+                            <label>Фото профілю</label>
+                            <input type="file" id="edit-photo" accept="image/*" onchange="previewImage(event)">
+                            <p style="font-size: 0.8rem; color: #6b778c; margin-top: 5px;">Максимальний розмір: 2MB (JPG, PNG)</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Ім'я</label>
+                            <input type="text" id="edit-firstname" required>
+                        </div>
+                        <div class="form-col">
+                            <label>Прізвище</label>
+                            <input type="text" id="edit-lastname" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Електронна пошта</label>
+                            <input type="email" id="edit-email" required>
+                        </div>
+                        <div class="form-col">
+                            <label>Часовий пояс</label>
+                            <select id="edit-timezone">
+                                <option value="Europe/Kyiv">Європа/Київ (EEST)</option>
+                                <option value="Europe/Warsaw">Європа/Варшава (CEST)</option>
+                                <option value="Europe/London">Європа/Лондон (BST)</option>
+                                <option value="America/New_York">Америка/Нью-Йорк (EST)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Місто</label>
+                            <input type="text" id="edit-city" placeholder="Наприклад: Ніжин">
+                        </div>
+                        <div class="form-col">
+                            <label>Країна</label>
+                            <input type="text" id="edit-country" placeholder="Наприклад: Україна">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Опис (Про себе)</label>
+                            <textarea id="edit-description" placeholder="Розкажіть про свій танцювальний досвід..."></textarea>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-save" onclick="saveProfile()">Зберегти зміни</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        let uploadedAvatarBase64 = currentUser.avatar || null; // Зберігаємо поточне фото, якщо є
+
+        // 1. ЗАВАНТАЖЕННЯ ДАНИХ У ФОРМУ ПРИ ВІДКРИТТІ СТОРІНКИ
+        window.onload = function() {
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Розбиваємо "Ім'я Прізвище" на два поля (якщо це можливо)
+            const nameParts = currentUser.name.split(' ');
+            document.getElementById('edit-firstname').value = nameParts[0] || '';
+            document.getElementById('edit-lastname').value = nameParts.slice(1).join(' ') || '';
+            
+            // Заповнюємо інші поля (якщо вони вже існують)
+            document.getElementById('edit-email').value = currentUser.email;
+            document.getElementById('edit-city').value = currentUser.city || '';
+            document.getElementById('edit-country').value = currentUser.country || '';
+            document.getElementById('edit-timezone').value = currentUser.timezone || 'Europe/Kyiv';
+            document.getElementById('edit-description').value = currentUser.description || '';
+
+            // Показуємо міні-профіль вгорі
+            const initials = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('auth-zone').innerHTML = `
+                <div class="user-profile">
+                    <span>${currentUser.name}</span>
+                    <div class="avatar">${currentUser.avatar ? `<img src="${currentUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : initials}</div>
+                </div>`;
+
+            // Показуємо велике фото у формі (або ініціали)
+            const preview = document.getElementById('preview-avatar');
+            if (currentUser.avatar) {
+                preview.innerHTML = `<img src="${currentUser.avatar}" alt="Avatar">`;
+            } else {
+                preview.innerText = initials;
+            }
+        };
+
+        // 2. ФУНКЦІЯ ПЕРЕГЛЯДУ ФОТО (Перетворення в Base64)
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedAvatarBase64 = e.target.result; // Зберігаємо код картинки
+                    document.getElementById('preview-avatar').innerHTML = `<img src="${uploadedAvatarBase64}" alt="Avatar">`;
+                };
+                reader.readAsDataURL(file); // Читаємо файл
+            }
+        }
+
+        // 3. ЗБЕРЕЖЕННЯ ДАНИХ
+        function saveProfile() {
+            const firstName = document.getElementById('edit-firstname').value;
+            const lastName = document.getElementById('edit-lastname').value;
+            const email = document.getElementById('edit-email').value;
+            
+            if (!firstName || !lastName || !email) {
+                alert("Ім'я, прізвище та email є обов'язковими!");
+                return;
+            }
+
+            const oldEmail = currentUser.email; // Запам'ятовуємо старий email для пошуку в базі
+
+            // Оновлюємо об'єкт поточного користувача
+            currentUser.name = firstName + ' ' + lastName;
+            currentUser.email = email;
+            currentUser.city = document.getElementById('edit-city').value;
+            currentUser.country = document.getElementById('edit-country').value;
+            currentUser.timezone = document.getElementById('edit-timezone').value;
+            currentUser.description = document.getElementById('edit-description').value;
+            currentUser.avatar = uploadedAvatarBase64;
+
+            // Оновлюємо глобальну "базу даних" усіх користувачів
+            let users = JSON.parse(localStorage.getItem('danceUsers')) || [];
+            let userIndex = users.findIndex(u => u.email === oldEmail);
+            
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser; // Замінюємо старі дані на нові
+                localStorage.setItem('danceUsers', JSON.stringify(users));
+            }
+
+            // Оновлюємо поточну сесію
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+            alert("Профіль успішно оновлено!");
+            window.location.href = 'cabinet.html'; // Повертаємось у кабінет
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перегляд уроку | НДХШ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="logo">НДХШ</div>
+        <div id="auth-zone"></div> 
+    </header>
+
+    <main class="layout" style="grid-template-columns: 1fr; max-width: 900px; margin: 0 auto;">
+        <section class="content" style="padding: 0; border: none; box-shadow: none; background: transparent;">
+            
+            <div class="hero-profile" style="background: #ffffff; padding: 30px; border-radius: 12px; border: 1px solid #e5e7eb; margin-bottom: 25px; display: block;">
+                <nav style="font-size: 0.85rem; color: #6b7280; margin-bottom: 15px;">
+                    Мої курси / <span id="breadcrumb-course" style="color: #059669; cursor: pointer;" onclick="history.back()">Курс</span> / <span id="breadcrumb-title" style="color: #111827; font-weight: 600;">Тема</span>
+                </nav>
+                <h1 id="page-title" style="font-size: 2rem; font-weight: 800; color: #111827; margin-bottom: 15px; border: none; padding: 0;">Завантаження...</h1>
+                <p id="page-description" style="color: #4b5563; font-size: 1rem; line-height: 1.6; padding: 15px; background: #f9fafb; border-radius: 8px; border-left: 4px solid #10b981;"></p>
+                
+                <div id="attached-file-zone" style="display: none; margin-top: 20px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
+                    <strong style="color: #374151;">Матеріали до уроку:</strong>
+                    <div id="attached-file-name" style="margin-top: 5px;"></div>
+                </div>
+            </div>
+
+            <div id="student-zone" style="display: none; background: #ffffff; padding: 30px; border-radius: 12px; border: 1px solid #e5e7eb; margin-bottom: 25px;">
+                <h3 style="color: #111827; margin-bottom: 15px; font-size: 1.2rem; font-weight: 700;">Ваша відповідь</h3>
+                
+                <div style="margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="display: block; font-size: 0.85rem; color: #6b7280; margin-bottom: 3px;">Статус здачі:</span>
+                        <div id="student-status"></div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="display: block; font-size: 0.85rem; color: #6b7280; margin-bottom: 3px;">Оцінка:</span>
+                        <div id="student-grade" style="font-size: 1.2rem; font-weight: bold; color: #111827;">—</div>
+                    </div>
+                </div>
+
+                <div id="student-upload-form" class="drag-drop-zone">
+                    <div class="drag-drop-icon">📥</div>
+                    <p style="color: #374151; font-weight: 600; margin-bottom: 5px;">Перетягніть файл сюди або натисніть для вибору</p>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin-bottom: 15px;">Максимальний розмір: 100 МБ</p>
+                    
+                    <input type="file" id="student-file-input" class="file-input-hidden" onchange="showFileName(this, 'student-file-display')">
+                    <div id="student-file-display" style="color: #059669; font-weight: 600; margin-bottom: 15px;"></div>
+                    
+                    <button class="btn-primary" onclick="submitStudentWork()" style="position: relative; z-index: 10;">Відправити на перевірку</button>
+                </div>
+            </div>
+
+            <div id="teacher-zone" style="display: none; background: #ffffff; padding: 30px; border-radius: 12px; border: 1px solid #e5e7eb;">
+                <h3 style="color: #111827; margin-bottom: 20px; font-size: 1.2rem; font-weight: 700;">Журнал здачі робіт</h3>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="background: #f9fafb; border-bottom: 2px solid #e5e7eb;">
+                                <th style="padding: 12px 15px; color: #374151; font-weight: 600;">Учень</th>
+                                <th style="padding: 12px 15px; color: #374151; font-weight: 600;">Здана робота</th>
+                                <th style="padding: 12px 15px; color: #374151; font-weight: 600;">Оцінка</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grading-table-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </section>
+    </main>
+
+    <script type="module">
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) window.location.href = 'index.html'; 
+
+        // Отримуємо параметри з URL (який курс і який урок)
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get('course') || 'classic'; 
+        const lessonId = parseInt(urlParams.get('id'));
+
+        // Зчитуємо правильну базу даних курсу
+        let courseLessons = JSON.parse(localStorage.getItem(`lessons_${courseId}`)) || [];
+        const lesson = courseLessons.find(l => l.id === lessonId);
+        
+        // Зчитуємо базу зданих робіт
+        let allSubmissions = JSON.parse(localStorage.getItem('all_submissions')) || [];
+
+        function showNotification(message, isError = false) {
+            let container = document.getElementById('toast-container');
+            if(!container) { 
+                container = document.createElement('div'); container.id = 'toast-container'; 
+                container.style.cssText = "position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px;";
+                document.body.appendChild(container); 
+            }
+            const toast = document.createElement('div'); toast.className = 'toast'; toast.innerText = message;
+            if(isError) toast.style.backgroundColor = "#ef4444";
+            container.appendChild(toast); setTimeout(() => { toast.remove(); }, 3000);
+        }
+
+        window.onload = function() {
+            // Відображення профілю в шапці
+            const initials = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('auth-zone').innerHTML = `
+                <div class="user-profile" onclick="toggleDropdown(event)">
+                    <span style="font-weight: 600;">${currentUser.name}</span>
+                    <div class="avatar">${initials}</div>
+                    <div class="dropdown-menu" id="profile-dropdown">
+                        <a href="cabinet.html">🏠 Мій кабінет</a>
+                        <a href="#" onclick="logout()" style="color: #ef4444;">🚪 Вихід</a>
+                    </div>
+                </div>`;
+
+            if(!lesson) {
+                document.getElementById('page-title').innerText = "Помилка 404: Урок не знайдено";
+                document.getElementById('page-description').innerText = "Можливо, цей урок був видалений викладачем.";
+                return;
+            }
+
+            // Наповнення шапки даними уроку
+            document.getElementById('breadcrumb-course').innerText = courseId === 'classic' ? 'Класичний танець' : 'Курс';
+            document.getElementById('breadcrumb-title').innerText = lesson.title;
+            document.getElementById('page-title').innerText = lesson.title;
+            document.getElementById('page-description').innerText = lesson.description || "Без опису.";
+
+            // Якщо вчитель прикріпив файл
+            if(lesson.materialsName) {
+                document.getElementById('attached-file-zone').style.display = 'block';
+                document.getElementById('attached-file-name').innerHTML = `
+                    <a href="#" onclick="alert('Симуляція: Файл ${lesson.materialsName} скачується на ваш ПК.')" style="color: #059669; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                        <span style="font-size: 1.2rem;">📥</span> Завантажити ${lesson.materialsName}
+                    </a>`;
+            }
+
+            // Показуємо зони залежно від типу уроку та ролі
+            if(lesson.type === 'task') {
+                if(currentUser.role === 'student') renderStudentZone();
+                else renderTeacherZone();
+            }
+        };
+
+        // --- ЛОГІКА УЧНЯ ---
+        function renderStudentZone() {
+            document.getElementById('student-zone').style.display = 'block';
+            let sub = allSubmissions.find(s => s.lessonId === lessonId && s.studentEmail === currentUser.email);
+            
+            if(sub) {
+                document.getElementById('student-status').innerHTML = `<span style="color: #059669; font-weight: 600; background: #ecfdf5; padding: 4px 8px; border-radius: 4px;">Здано на перевірку</span> <br> <span style="font-size: 0.9rem; color: #4b5563; margin-top: 5px; display: inline-block;">📎 Файл: ${sub.fileName}</span>`;
+                document.getElementById('student-upload-form').style.display = 'none'; 
+                if(sub.grade) {
+                    document.getElementById('student-grade').innerHTML = `<span style="color: #059669;">${sub.grade}</span>`;
+                }
+            } else {
+                let deadlineText = lesson.deadline ? `Дедлайн: ${lesson.deadline}` : 'Без дедлайну';
+                document.getElementById('student-status').innerHTML = `<span style="color: #ef4444; font-weight: 600; background: #fee2e2; padding: 4px 8px; border-radius: 4px;">Не здано</span> <br> <span style="font-size: 0.9rem; color: #6b7280; margin-top: 5px; display: inline-block;">⏰ ${deadlineText}</span>`;
+                document.getElementById('student-upload-form').style.display = 'block';
+            }
+        }
+
+        function submitStudentWork() {
+            const fileInput = document.getElementById('student-file-input');
+            if(fileInput.files.length === 0) return showNotification("Будь ласка, прикріпіть файл!", true);
+
+            const file = fileInput.files[0];
+            showNotification("Відправка файлу викладачу...");
+
+            // Симуляція завантаження 1.5 секунди
+            setTimeout(() => {
+                const newSubmission = {
+                    lessonId: lessonId,
+                    studentEmail: currentUser.email,
+                    studentName: currentUser.name,
+                    fileName: file.name,
+                    fileUrl: "#", 
+                    grade: null
+                };
+
+                allSubmissions.push(newSubmission);
+                localStorage.setItem('all_submissions', JSON.stringify(allSubmissions));
+                
+                showNotification("Роботу успішно відправлено!");
+                renderStudentZone(); 
+            }, 1500);
+        }
+
+        // --- ЛОГІКА ВЧИТЕЛЯ ---
+        function renderTeacherZone() {
+            document.getElementById('teacher-zone').style.display = 'block';
+            const tbody = document.getElementById('grading-table-body');
+            tbody.innerHTML = '';
+
+            let allUsers = JSON.parse(localStorage.getItem('danceUsers')) || [];
+            // Шукаємо учнів, які підписані на цей курс (наприклад, course-classic.html)
+            let studentsInCourse = allUsers.filter(u => u.role === 'student' && (u.courses || []).includes(`course-${courseId}.html`));
+
+            if(studentsInCourse.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="padding: 20px; text-align: center; color: #6b7280;">У цьому курсі ще немає зареєстрованих учнів</td></tr>'; 
+                return;
+            }
+
+            studentsInCourse.forEach(student => {
+                let sub = allSubmissions.find(s => s.lessonId === lessonId && s.studentEmail === student.email);
+                
+                let fileStatus = sub 
+                    ? `<a href="#" onclick="alert('Симуляція: Відкриття відео/файлу ${sub.fileName}')" style="color: #059669; text-decoration: none; font-weight: 500;">📥 ${sub.fileName}</a>` 
+                    : `<span style="color: #ef4444; background: #fee2e2; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem;">Не здано</span>`;
+                    
+                let gradeInput = sub 
+                    ? `<div style="display: flex; gap: 5px;"><input type="text" id="grade-${student.email}" value="${sub.grade || ''}" class="moodle-input" style="width: 60px; padding: 6px; text-align: center;"> 
+                       <button class="btn-primary" style="padding: 6px 12px;" onclick="saveGrade('${student.email}')">Ок</button></div>` 
+                    : `<span style="color: #9ca3af;">—</span>`;
+
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 15px;">
+                            <strong style="color: #111827;">${student.name}</strong> <br>
+                            <span style="color: #6b7280; font-size: 0.85rem;">Група: ${student.group || 'Не вказана'}</span>
+                        </td>
+                        <td style="padding: 15px;">${fileStatus}</td>
+                        <td style="padding: 15px;">${gradeInput}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function saveGrade(studentEmail) {
+            const gradeValue = document.getElementById(`grade-${studentEmail}`).value;
+            let subIndex = allSubmissions.findIndex(s => s.lessonId === lessonId && s.studentEmail === studentEmail);
+            if(subIndex !== -1) {
+                allSubmissions[subIndex].grade = gradeValue;
+                localStorage.setItem('all_submissions', JSON.stringify(allSubmissions));
+                showNotification("Оцінку успішно збережено!");
+            }
+        }
+
+        // Глобальні функції для HTML
+        window.submitStudentWork = submitStudentWork;
+        window.saveGrade = saveGrade;
+        window.toggleDropdown = function(e) { 
+            e.stopPropagation(); 
+            document.getElementById('profile-dropdown').classList.toggle('show'); 
+        };
+        window.logout = function() { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; };
+        window.showFileName = function(input, displayId) { 
+            document.getElementById(displayId).innerText = input.files.length > 0 ? '✅ Обрано файл: ' + input.files[0].name : ''; 
+        };
+        
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.user-profile')) {
+                const dropdown = document.getElementById('profile-dropdown');
+                if(dropdown && dropdown.classList.contains('show')) dropdown.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

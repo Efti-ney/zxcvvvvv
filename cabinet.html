@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Особистий кабінет | НДХШ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="logo" onclick="window.location.href='cabinet.html'" style="cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
+            НДХШ
+        </div>
+        <div id="auth-zone"></div> 
+    </header>
+
+    <main class="layout">
+        
+        <aside class="sidebar-left">
+            <ul id="sidebar-menu" style="background: #ffffff; padding: 15px; border-radius: 12px; border: 1px solid #e5e7eb; list-style: none;">
+                <li class="active" onclick="window.location.href='cabinet.html'" style="cursor: pointer; padding: 10px; border-radius: 8px; margin-bottom: 5px;">🏠 Головна сторінка</li>
+                <div id="sidebar-courses"></div>
+                <li onclick="window.location.href='profile-edit.html'" style="cursor: pointer; padding: 10px; border-radius: 8px; margin-top: 10px; border-top: 1px solid #e5e7eb; transition: background 0.2s;" onmouseover="this.style.backgroundColor='#f3f4f6'" onmouseout="this.style.backgroundColor='transparent'">⚙️ Налаштування</li>
+            </ul>
+        </aside>
+
+        <section class="content" style="padding: 0; border: none; box-shadow: none; background: transparent;">
+            <div class="hero-profile">
+                <div class="hero-info">
+                    <h1 id="welcome-text" style="font-size: 2rem; font-weight: 800; color: #111827;">Вітаємо!</h1>
+                    <p style="color: #6b7280;">Оберіть курс для продовження навчання.</p>
+                </div>
+            </div>
+            <div id="courses-grid" class="courses-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                </div>
+        </section>
+
+        <aside class="sidebar-right">
+            <div id="admin-panel-widget" class="widget" style="display: none; background: #ecfdf5; border-color: #34d399;">
+                <h4 style="color: #047857; font-weight: 700; border-bottom: 1px solid #a7f3d0; padding-bottom: 10px;">⚙️ Управління школою</h4>
+                <p style="font-size: 0.85rem; color: #065f46; margin-bottom: 15px;">Керування базою учнів та доступом.</p>
+                <button class="btn-primary" onclick="window.location.href='users.html'" style="width: 100%;">Відкрити панель</button>
+            </div>
+
+            <div class="widget">
+                <h4 style="font-weight: 700; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;">👥 Користувачі на сайті</h4>
+                <div id="users-online-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 250px; overflow-y: auto;">
+                    </div>
+            </div>
+
+            <div class="widget" style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 10px;">
+                    <h4 style="font-weight: 700; margin: 0;">📅 Розклад уроків</h4>
+                    <button id="btn-edit-schedule" class="btn-secondary" style="display: none; padding: 4px 8px; font-size: 0.8rem; background: #fff; border-color: #10b981; color: #10b981;" onclick="openModal('modal-schedule')">✏️ Змінити</button>
+                </div>
+                
+                <select id="schedule-class-selector" class="moodle-input" style="margin-bottom: 10px; padding: 6px; font-size: 0.9rem;" onchange="renderScheduleView()">
+                    <option value="1">1 клас</option><option value="2">2 клас</option>
+                    <option value="3">3 клас</option><option value="4">4 клас</option>
+                    <option value="5">5 клас</option><option value="6">6 клас</option>
+                    <option value="7">7 клас</option><option value="8">8 клас</option>
+                </select>
+                
+                <div id="schedule-view-content" style="font-size: 0.85rem; color: #374151; white-space: pre-wrap; background: #f9fafb; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb; min-height: 80px;">
+                    Оберіть клас, щоб побачити розклад.
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="modal-schedule" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2 style="color: #111827; margin-bottom: 15px;">Редагування розкладу</h2>
+            
+            <label style="font-size: 0.9rem; font-weight: 600;">Оберіть клас для редагування:</label>
+            <select id="edit-schedule-class" class="moodle-input" style="margin-bottom: 15px;" onchange="loadScheduleForEdit()">
+                <option value="1">1 клас</option><option value="2">2 клас</option>
+                <option value="3">3 клас</option><option value="4">4 клас</option>
+                <option value="5">5 клас</option><option value="6">6 клас</option>
+                <option value="7">7 клас</option><option value="8">8 клас</option>
+            </select>
+
+            <label style="font-size: 0.9rem; font-weight: 600;">Текст розкладу:</label>
+            <textarea id="edit-schedule-text" class="moodle-input" rows="6" placeholder="Наприклад:&#10;Понеділок:&#10;15:00 - Класичний танець&#10;16:30 - Гімнастика" style="margin-bottom: 20px;"></textarea>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="saveSchedule()" style="flex: 1;">Зберегти розклад</button>
+                <button class="btn-secondary" onclick="closeModal('modal-schedule')" style="flex: 1;">Закрити</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) window.location.href = 'index.html'; 
+
+        const ALL_COURSES = [
+            { id: 'course-folk.html', name: 'Народно-сценічний танець', icon: '🌾', desc: 'Основи народної хореографії', color: '#f59e0b', bg: '#fffbeb' },
+            { id: 'course-classic.html', name: 'Класичний танець', icon: '🩰', desc: 'Екзерсис біля станка та на середині', color: '#10b981', bg: '#ecfdf5' },
+            { id: 'course-modern.html', name: 'Сучасний танець', icon: '⚡', desc: 'Контемпорарі та модерн', color: '#3b82f6', bg: '#eff6ff' },
+            { id: 'course-ballroom.html', name: 'Спортивний бальний танець', icon: '💃', desc: 'Вальс, танго, румба', color: '#ec4899', bg: '#fdf2f8' },
+            { id: 'course-music-theory.html', name: 'Музична грамота', icon: '🎼', desc: 'Основи музичної теорії', color: '#8b5cf6', bg: '#f5f3ff' },
+            { id: 'course-history.html', name: 'Історія хореографії', icon: '📜', desc: 'Еволюція танцювального мистецтва', color: '#6366f1', bg: '#eef2ff' },
+            { id: 'course-violin.html', name: 'Інструмент: Скрипка', icon: '🎻', desc: 'Практичні заняття', color: '#d946ef', bg: '#fdf4ff' },
+            { id: 'course-bayan.html', name: 'Інструмент: Баян', icon: '🪗', desc: 'Практичні заняття', color: '#14b8a6', bg: '#f0fdfa' },
+            { id: 'course-piano.html', name: 'Інструмент: Фортепіано', icon: '🎹', desc: 'Практичні заняття', color: '#0ea5e9', bg: '#f0f9ff' }
+        ];
+
+        function showNotification(msg) {
+            let c = document.getElementById('toast-container');
+            if(!c) { c = document.createElement('div'); c.id = 'toast-container'; c.style.cssText = "position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px;"; document.body.appendChild(c); }
+            const t = document.createElement('div'); t.className = 'toast'; t.innerText = msg;
+            c.appendChild(t); setTimeout(() => t.remove(), 3000);
+        }
+
+        window.onload = function() {
+            document.getElementById('welcome-text').innerText = `Вітаємо, ${currentUser.name}!`;
+            const initials = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('auth-zone').innerHTML = `<div class="user-profile" onclick="toggleDropdown(event)"><span style="font-weight: 600;">${currentUser.name}</span><div class="avatar">${initials}</div><div class="dropdown-menu" id="profile-dropdown"><a href="cabinet.html">🏠 Мій кабінет</a><a href="#" onclick="logout()" style="color: #ef4444;">🚪 Вихід</a></div></div>`;
+
+            if (currentUser.role === 'admin') document.getElementById('admin-panel-widget').style.display = 'block';
+            if (currentUser.role === 'admin' || currentUser.role === 'teacher') document.getElementById('btn-edit-schedule').style.display = 'block';
+
+            renderCourses();
+            renderUsersList();
+            renderScheduleView(); // Завантажуємо розклад 1 класу при старті
+        };
+
+        function renderCourses() {
+            const sidebar = document.getElementById('sidebar-courses');
+            const grid = document.getElementById('courses-grid');
+            let displayCourses = (currentUser.role === 'admin' || currentUser.role === 'teacher') ? ALL_COURSES : ALL_COURSES.filter(c => (currentUser.courses || []).includes(c.id));
+            if(displayCourses.length === 0) { grid.innerHTML = `<p style="color: #6b7280; padding: 20px;">Вам ще не призначено жодного курсу.</p>`; return; }
+
+            displayCourses.forEach(c => {
+                sidebar.innerHTML += `<li onclick="window.location.href='${c.id}'" style="cursor: pointer; padding: 10px; border-radius: 8px; margin-bottom: 5px; transition: background 0.2s;" onmouseover="this.style.backgroundColor='#f3f4f6'" onmouseout="this.style.backgroundColor='transparent'">${c.icon} ${c.name}</li>`;
+                grid.innerHTML += `<a href="${c.id}" class="moodle-course-card" style="margin-bottom: 0; border-color: ${c.bg}; padding: 15px; display: flex; align-items: center; text-decoration: none; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; transition: 0.2s;" onmouseover="this.style.borderColor='${c.color}'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='none'"><div style="width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; background: ${c.bg}; border: 2px solid ${c.color}; font-size: 1.5rem; margin-right: 15px; flex-shrink: 0;">${c.icon}</div><div class="moodle-course-info"><h3 style="color: ${c.color}; font-size: 1.05rem; font-weight: 700; margin-bottom: 3px;">${c.name}</h3><p style="color: #6b7280; font-size: 0.8rem; line-height: 1.2;">${c.desc}</p></div></a>`;
+            });
+        }
+
+        // --- СПИСОК КОРИСТУВАЧІВ (Просто перегляд) ---
+        function renderUsersList() {
+            let allUsers = JSON.parse(localStorage.getItem('danceUsers')) || [];
+            const container = document.getElementById('users-online-list');
+            container.innerHTML = '';
+            
+            allUsers.forEach(u => {
+                const roleName = u.role === 'student' ? 'Учень' : (u.role === 'teacher' ? 'Викладач' : 'Адмін');
+                container.innerHTML += `
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; background: #f9fafb; border: 1px solid #f3f4f6;">
+                        <div style="width: 30px; height: 30px; background: #ecfdf5; color: #059669; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.8rem; flex-shrink: 0;">${u.name.charAt(0).toUpperCase()}</div>
+                        <div style="overflow: hidden;">
+                            <div style="font-size: 0.9rem; color: #111827; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${u.name}</div>
+                            <div style="font-size: 0.75rem; color: #6b7280;">${roleName} • ${u.group || 'Без групи'}</div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        // --- ЛОГІКА РОЗКЛАДУ ---
+        window.renderScheduleView = function() {
+            let schedules = JSON.parse(localStorage.getItem('danceSchedules')) || {};
+            let selectedClass = document.getElementById('schedule-class-selector').value;
+            let contentDiv = document.getElementById('schedule-view-content');
+            contentDiv.innerText = schedules[selectedClass] || "Розклад для цього класу ще не додано.";
+        }
+
+        window.loadScheduleForEdit = function() {
+            let schedules = JSON.parse(localStorage.getItem('danceSchedules')) || {};
+            let selectedClass = document.getElementById('edit-schedule-class').value;
+            document.getElementById('edit-schedule-text').value = schedules[selectedClass] || "";
+        }
+
+        window.saveSchedule = function() {
+            let schedules = JSON.parse(localStorage.getItem('danceSchedules')) || {};
+            let selectedClass = document.getElementById('edit-schedule-class').value;
+            schedules[selectedClass] = document.getElementById('edit-schedule-text').value;
+            
+            localStorage.setItem('danceSchedules', JSON.stringify(schedules));
+            showNotification(`Розклад для ${selectedClass} класу збережено!`);
+            renderScheduleView(); // Оновлюємо перегляд
+            
+            // Якщо обраний клас у модалці збігається з класом у віджеті
+            if(document.getElementById('schedule-class-selector').value !== selectedClass) {
+                document.getElementById('schedule-class-selector').value = selectedClass;
+                renderScheduleView();
+            }
+        }
+
+        window.toggleDropdown = function(e) { e.stopPropagation(); document.getElementById('profile-dropdown').classList.toggle('show'); };
+        window.logout = function() { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; };
+        window.openModal = function(id) { 
+            document.getElementById(id).style.display = 'flex'; 
+            if(id === 'modal-schedule') loadScheduleForEdit(); 
+        };
+        window.closeModal = function(id) { document.getElementById(id).style.display = 'none'; };
+        document.addEventListener('click', e => { if (!e.target.closest('.user-profile')) { let d = document.getElementById('profile-dropdown'); if(d && d.classList.contains('show')) d.classList.remove('show'); }});
+    </script>
+</body>
+</html>

@@ -1,0 +1,566 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f3f4f6; /* Дуже приємний світло-сірий фон */
+    color: #1f2937; /* М'який темний колір тексту замість чисто чорного */
+}
+
+/* Верхня панель */
+.topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0 20px;
+    height: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #059669; /* Смарагдовий акцент */
+    letter-spacing: -0.5px;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.user-profile:hover {
+    background-color: #f3f4f6;
+}
+
+.avatar {
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(135deg, #059669, #10b981); /* Зелений градієнт */
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(16, 185, 129, 0.3);
+}
+
+/* Основна сітка Moodle-макета */
+.layout {
+    display: grid;
+    grid-template-columns: 250px 1fr 280px;
+    min-height: calc(100vh - 60px);
+    gap: 24px;
+    padding: 24px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* Бокові панелі */
+.sidebar-left, .sidebar-right {
+    align-self: start;
+}
+
+.sidebar-left ul, .events-list {
+    list-style: none;
+}
+
+.sidebar-left li {
+    padding: 12px 15px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    border-radius: 8px;
+    color: #4b5563;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.sidebar-left li:hover {
+    background-color: #e5e7eb;
+    color: #1f2937;
+}
+
+.sidebar-left li.active {
+    background-color: #ecfdf5; /* Світло-м'ятний фон */
+    color: #059669; /* Темно-зелений текст */
+    font-weight: 600;
+}
+
+.sidebar-left a {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    width: 100%;
+}
+
+.sub-menu {
+    margin-top: 5px;
+    margin-left: 15px;
+    border-left: 2px solid #e5e7eb;
+}
+
+/* Центральний контент */
+.content {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px; /* Більш м'які кути */
+    padding: 30px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.breadcrumb {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-bottom: 20px;
+}
+
+.content h1 {
+    margin-bottom: 25px;
+    color: #111827;
+    border-bottom: 2px solid #f3f4f6;
+    padding-bottom: 15px;
+    font-weight: 700;
+}
+
+.module {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.module h3 {
+    background-color: #f9fafb;
+    padding: 15px 20px;
+    font-size: 1.1rem;
+    color: #111827;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.materials {
+    list-style: none;
+    padding: 20px;
+}
+
+.materials li {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #059669;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.materials li:hover {
+    text-decoration: underline;
+    color: #047857;
+}
+
+/* Віджети правої панелі */
+.widget {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.widget h4 {
+    margin-bottom: 15px;
+    color: #111827;
+    font-size: 1.05rem;
+}
+
+.events-list li {
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    color: #4b5563;
+    border-left: 3px solid #10b981; /* Зелений індикатор події */
+    padding-left: 12px;
+}
+
+/* --- СТИЛІ ДЛЯ ВИПАДАЮЧОГО МЕНЮ ПРОФІЛЮ --- */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 55px;
+    right: 0;
+    background-color: #ffffff;
+    min-width: 220px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.dropdown-menu.show {
+    display: block;
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-menu a {
+    color: #374151;
+    padding: 12px 20px;
+    text-decoration: none;
+    display: block;
+    font-size: 0.95rem;
+    transition: background 0.2s, color 0.2s;
+}
+
+.dropdown-menu a:hover {
+    background-color: #f3f4f6;
+    color: #059669;
+}
+
+/* --- КНОПКИ ТА ФОРМИ --- */
+.btn-primary, .submit-btn, .btn-save, .moodle-btn-save {
+    background-color: #059669; /* Смарагдовий */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2);
+}
+
+.btn-primary:hover, .submit-btn:hover, .btn-save:hover, .moodle-btn-save:hover {
+    background-color: #047857; /* Темніший смарагд при наведенні */
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(5, 150, 105, 0.3);
+}
+
+.btn-secondary, .moodle-btn-cancel {
+    background-color: #ffffff;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-secondary:hover, .moodle-btn-cancel:hover {
+    background-color: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+input, select, textarea, .moodle-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background-color: #f9fafb;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #10b981;
+    background-color: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+/* --- КАРТКИ КУРСІВ ТА СПИСКИ УРОКІВ --- */
+.moodle-course-card {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.moodle-course-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(5, 150, 105, 0.1);
+    border-color: #34d399;
+}
+
+.progress-circle {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 4px solid #10b981; /* Зелений прогрес */
+    border-top-color: #f3f4f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: #374151;
+    margin-right: 20px;
+    flex-shrink: 0;
+}
+
+.moodle-course-info h3 {
+    color: #059669;
+    font-weight: 700;
+    margin-bottom: 5px;
+    font-size: 1.2rem;
+}
+
+.moodle-course-info p {
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+/* Список уроків на сторінці курсу */
+.moodle-lesson-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    transition: all 0.2s ease;
+}
+
+.moodle-lesson-row:hover {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+    border-color: #34d399;
+}
+
+.moodle-lesson-link {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-decoration: none;
+    color: #111827;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.moodle-lesson-link:hover {
+    color: #059669;
+}
+
+.moodle-icon {
+    width: 40px;
+    height: 40px;
+    background: #ecfdf5; /* Світло-м'ятний фон для іконки */
+    color: #059669;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+}
+
+/* --- ВЕЛИКИЙ БЛОК ПРОФІЛЮ --- */
+.hero-profile {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.hero-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5rem;
+    color: #fff;
+    background: linear-gradient(135deg, #059669, #34d399); /* Смарагдовий градієнт */
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+}
+
+/* Панель керування Вчителя */
+.teacher-controls {
+    background-color: #ecfdf5;
+    border: 1px solid #34d399;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.teacher-controls strong {
+    color: #047857;
+    font-size: 1.1rem;
+}
+
+/* --- DRAG AND DROP ЗОНА --- */
+.drag-drop-zone {
+    border: 2px dashed #9ca3af;
+    background-color: #f9fafb;
+    padding: 40px 20px;
+    text-align: center;
+    border-radius: 8px;
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.drag-drop-zone:hover {
+    background-color: #ecfdf5;
+    border-color: #10b981;
+}
+
+.drag-drop-icon {
+    font-size: 45px;
+    color: #10b981;
+    margin-bottom: 15px;
+}
+
+.file-input-hidden {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* --- МОДАЛЬНІ ВІКНА --- */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(17, 24, 39, 0.6);
+    backdrop-filter: blur(4px); /* Сучасний ефект розмиття фону */
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    position: relative;
+    animation: modalPop 0.3s ease-out;
+}
+
+@keyframes modalPop {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* --- СПЛИВАЮЧІ ПОВІДОМЛЕННЯ (TOAST) --- */
+.toast {
+    background: #047857; /* Темно-зелений для сповіщень */
+    color: #ffffff;
+    padding: 14px 28px;
+    border-radius: 8px;
+    box-shadow: 0 10px 15px -3px rgba(4, 120, 87, 0.3);
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+    animation: fadeInOut 3s forwards;
+}
+/* --- СТИЛІ ДЛЯ СТОРІНКИ ВХОДУ (АВТОРИЗАЦІЯ) --- */
+.login-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f3f4f6; /* М'який сірий фон */
+    margin: 0;
+}
+
+.auth-container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(5, 150, 105, 0.15); /* Легка смарагдова тінь */
+    border: 1px solid #e5e7eb;
+}
+
+.auth-container h2 {
+    text-align: center;
+    color: #059669; /* Смарагдовий акцент */
+    font-size: 2rem;
+    margin-bottom: 5px;
+    font-weight: 800;
+}
+
+.auth-container p {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 25px;
+    font-size: 0.95rem;
+}
+
+.auth-container label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+.auth-container input {
+    margin-bottom: 20px;
+}
+
+.auth-container .btn-primary {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.05rem;
+    margin-top: 10px;
+}
+/* Основна сітка Moodle-макета */
+.layout {
+    display: grid;
+    grid-template-columns: 250px 1fr 300px; /* Лівий бар 250px, Контент 1fr, Правий бар 300px */
+    min-height: calc(100vh - 60px);
+    gap: 20px;
+    padding: 20px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* Адаптивність: якщо екран вузький, все стає в один стовпчик */
+@media (max-width: 1024px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}
